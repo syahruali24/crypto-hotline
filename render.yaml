@@ -1,0 +1,21 @@
+# Render deployment (recommended free host — see README "Hosting").
+# Free web service: $0, no card required, 750 free instance hours/month.
+# It spins down after 15 min without traffic; the /health endpoint is pinged
+# every 10 minutes by a free uptime monitor to keep it awake (see README).
+services:
+  - type: web
+    name: crypto-hotline
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      # Set these in the Render dashboard (never commit secrets):
+      # - GROQ_API_KEY
+      # - PUBLIC_BASE_URL (e.g. https://crypto-hotline.onrender.com)
+      # - TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_PHONE_NUMBER

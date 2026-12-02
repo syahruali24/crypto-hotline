@@ -1,0 +1,26 @@
+# Fly.io deployment (alternative host — see README "Hosting").
+# NOTE: Fly.io's Free plan ($5/mo usage, no sleep) requires a credit card on
+# file; without a card you only get a $1 / 7-day trial. The recommended
+# free-only host is Render (render.yaml). This file is provided so the same
+# repo can be deployed to Fly.io if a card is ever added.
+app = "crypto-hotline"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[env]
+  PORT = "3000"
