@@ -8,7 +8,6 @@
  * Tool calls loop up to 3 rounds, then the final text answer is returned.
  */
 
-import { config } from "./config.js";
 import { FALLBACK_NO_PRICE, FALLBACK_UNKNOWN_COIN, SYSTEM_PROMPT } from "./prompt.js";
 import {
   SUPPORTED_COINS,
@@ -16,6 +15,13 @@ import {
   getCoinPrice,
   resolveCoin,
 } from "./prices.js";
+
+/** Minimal LLM config — supplied by the caller (Node config or Worker env). */
+export interface LlmConfig {
+  groqApiKey: string;
+  groqBaseUrl: string;
+  groqModel: string;
+}
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -135,9 +141,10 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<str
 export async function agentReply(
   history: ChatMessage[],
   userText: string,
+  cfg: LlmConfig,
   signal?: AbortSignal,
 ): Promise<AgentReply> {
-  if (!config.groqApiKey) {
+  if (!cfg.groqApiKey) {
     return { text: FALLBACK_NO_PRICE, toolCalls: [] };
   }
 
@@ -145,14 +152,14 @@ export async function agentReply(
   const toolCallsLog: AgentReply["toolCalls"] = [];
 
   for (let round = 0; round < 3; round++) {
-    const res = await fetch(`${config.groqBaseUrl}/chat/completions`, {
+    const res = await fetch(`${cfg.groqBaseUrl}/chat/completions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${config.groqApiKey}`,
+        Authorization: `Bearer ${cfg.groqApiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: config.groqModel,
+        model: cfg.groqModel,
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
         tools: TOOLS,
         tool_choice: "auto",

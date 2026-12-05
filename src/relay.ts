@@ -20,6 +20,7 @@
 
 import type { WebSocket } from "ws";
 import { agentReply, type ChatMessage } from "./llm.js";
+import { config } from "./config.js";
 
 interface SetupMessage {
   type: "setup";
@@ -86,7 +87,7 @@ export function handleRelayConnection(ws: WebSocket): void {
         const controller = new AbortController();
         inFlight = controller;
         try {
-          const reply = await agentReply(history, text, controller.signal);
+          const reply = await agentReply(history, text, config, controller.signal);
           if (controller.signal.aborted) return; // caller interrupted us
           lastSpoken = reply.text;
           console.log(

@@ -1,0 +1,1 @@
+{"description":"Crypto Hotline on Cloudflare Workers + Durable Objects (port of the Node server).","devDependencies":{"@cloudflare/workers-types":"^5.20261201.1","typescript":"^5.6.0","wrangler":"^4.171.0"},"name":"crypto-hotline-cloudflare","private":true,"scripts":{"build":"tsc --noEmit","deploy":"wrangler deploy","dev":"wrangler dev"},"type":"module","version":"0.1.0"}

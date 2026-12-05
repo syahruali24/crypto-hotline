@@ -1,0 +1,12 @@
+name = "crypto-hotline"
+main = "src/worker.ts"
+compatibility_date = "2026-12-05"
+
+# Durable Object that holds one Conversation Relay call (one WebSocket).
+[[durable_objects.bindings]]
+name = "RELAY_SESSION"
+class_name = "RelaySession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelaySession"]

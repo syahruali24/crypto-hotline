@@ -1,5 +1,31 @@
 # STATUS — Crypto Hotline (v0.1.0, 2 Dec 2026)
 
+## Update — Cloudflare Workers port (5 Dec 2026)
+- [x] **Ported to Cloudflare Workers + Durable Objects** (`cloudflare/`):
+      Worker entry `src/worker.ts` (same HTTP routes + TwiML), Durable Object
+      `src/relay-do.ts` (one DO instance per call, hibernating WebSocket —
+      no sleep, no monthly hour cap). Shared logic (`src/llm.ts`,
+      `src/prices.ts`, `src/prompt.ts`) reused unchanged except `agentReply`
+      now takes its LLM config as a parameter (Node server still builds).
+- [x] Typecheck clean (`npx tsc --noEmit` in `cloudflare/`, `npm run build`
+      at repo root). Local smoke test via `wrangler dev`: `GET /health` 200,
+      `POST /twiml` returns valid Conversation Relay TwiML, `GET /relay`
+      without upgrade correctly 400.
+- [ ] **Deploy** — needs a free Cloudflare account (Google sign-in, no card):
+      `wrangler login`, `wrangler deploy`, then set secret `GROQ_API_KEY`
+      (user types it himself; never in chat). `PUBLIC_BASE_URL` defaults to
+      the Worker origin, no env needed.
+- [ ] **Twilio wiring** — TwiML App "Crypto Hotline", Voice URL
+      `<Worker URL>/twiml` (HTTP POST), number **+1 510 974 7228** pointed at
+      it. No call test before the GROQ key is set.
+- Why Cloudflare: Render / Koyeb / Hugging Face / Replit / Sevalla / Qoddi
+      all failed 5 Dec — every one needs a card on file (Syahru has no
+      global-payment card). Cloudflare Workers Free needs no card.
+- Twilio account state (5 Dec): account active, **$25 promo redeemed**,
+      AI Features Addendum accepted, compliance profile approved, US number
+      **+1 510 974 7228** bought ($1.15/mo) and active. Only deploy + wiring
+      + GROQ key + call test remain before the demo video.
+
 ## Done
 - [x] Research: Twilio Conversation Relay protocol read from the official docs
       (setup / prompt / dtmf / interrupt / info / error in; text / play /
@@ -58,9 +84,9 @@
       for judges until the judging period ends **16 Feb 2027**.
 
 ## Hosting recommendation
-**Render free tier** ($0, no card, 750 instance h/month) + a free uptime
-monitor pinging `/health` every 10 min. Fly.io's relaunched Free plan
-($5/mo, no sleep) is the better host technically, but it needs a credit card
-on file and has a billing cliff past $5 — not free-only safe. Railway has no
-ongoing free tier; Vercel cannot hold the persistent WebSocket that
-Conversation Relay requires.
+**Cloudflare Workers Free + Durable Objects** ($0, no card, 100k requests/day,
+hibernating WebSocket stays open while idle — no sleep, no hour cap, so the
+number stays live for judges until 16 Feb 2027). Render free tier was the
+original pick but requires a card on file, which Syahru does not have.
+Fly.io / Railway / Koyeb / Sevalla / Qoddi all have the same card gate.
+Vercel cannot hold the persistent WebSocket that Conversation Relay requires.
